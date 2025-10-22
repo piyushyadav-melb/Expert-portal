@@ -12,6 +12,11 @@ export enum JobType {
   BUSINESS = "BUSINESS",
 }
 
+export enum UserType {
+  INSTITUTION = "INSTITUTION",
+  EXPERT = "EXPERT",
+}
+
 export interface OnboardingStep1Data {
   gender: Gender;
   dateOfBirth: string;
@@ -31,7 +36,9 @@ export interface OnboardingStep2Data {
   achievements: string;
   consultationLanguage: string;
   consultationCharge: string;
+  properConsultation: string;
   jobType: any;
+  userType: any;
   introVideo?: File;
 }
 
