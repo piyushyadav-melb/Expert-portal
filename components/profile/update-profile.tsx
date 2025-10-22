@@ -15,6 +15,7 @@ import {
   updateProfile,
   UpdateProfileData,
 } from "@/service/profile.service";
+import { UserType } from "@/service/onboarding.service";
 
 const formSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -24,6 +25,7 @@ const formSchema = z.object({
     .string()
     .min(10, "Phone number should be of minimum 10 digits")
     .max(15, "Phone number should be of maximum 15 digits"),
+  user_type: z.string().min(1, "User type is required"),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -45,6 +47,7 @@ export function UpdateProfile() {
       email: "",
       username: "",
       whatsapp_number: "",
+      user_type: "",
     },
   });
 
@@ -59,6 +62,7 @@ export function UpdateProfile() {
           setValue("email", response.data.email);
           setValue("username", response.data.username);
           setValue("whatsapp_number", response.data.whatsapp_number);
+          setValue("user_type", response.data.user_type || "");
         }
       } catch (error: any) {
         toast.error(error.message || "Failed to load profile data");
@@ -202,6 +206,28 @@ export function UpdateProfile() {
               {errors.whatsapp_number && (
                 <p className="text-sm text-destructive mt-1">
                   {errors.whatsapp_number.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <Label>User Type</Label>
+              <select
+                {...register("user_type")}
+                className={cn(
+                  "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+                  {
+                    "border-destructive": errors.user_type,
+                  }
+                )}
+              >
+                <option value="">Select user type</option>
+                <option value={UserType.EXPERT}>Expert</option>
+                <option value={UserType.INSTITUTION}>Institution</option>
+              </select>
+              {errors.user_type && (
+                <p className="text-sm text-destructive mt-1">
+                  {errors.user_type.message}
                 </p>
               )}
             </div>

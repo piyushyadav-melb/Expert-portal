@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/select";
 import {
   JobType,
+  UserType,
   OnboardingStep2Data,
   submitStep2,
 } from "@/service/onboarding.service";
@@ -40,8 +41,10 @@ const formSchema = z.object({
   achievements: z.string().min(1, "Achievements are required"),
   description: z.string().min(1, "Introduction is required"),
   consultationLanguage: z.string().min(1, "Consultation language is required"),
-  consultationCharge: z.string().min(1, "Consultation charge is required"),
+  consultationCharge: z.string().min(1, "Basic consultation is required"),
+  properConsultation: z.string().min(1, "Proper consultation is required"),
   jobType: z.string(),
+  userType: z.string(),
   category: z.string(),
 });
 
@@ -76,7 +79,9 @@ export function StepTwo({ onComplete, onBack, initialData }: StepTwoProps) {
       description: "",
       consultationLanguage: "",
       consultationCharge: "",
+      properConsultation: "",
       jobType: "",
+      userType: "",
       category: "",
     },
   });
@@ -89,7 +94,9 @@ export function StepTwo({ onComplete, onBack, initialData }: StepTwoProps) {
       setValue("description", initialData?.description);
       setValue("consultationLanguage", initialData?.consultation_language);
       setValue("consultationCharge", initialData?.consultation_charge);
+      setValue("properConsultation", initialData?.proper_consultation || "");
       setValue("jobType", initialData?.job_type || "");
+      setValue("userType", initialData?.user_type || "");
 
       if (initialData.keywords) {
         setKeywords(initialData.keywords);
@@ -168,6 +175,7 @@ export function StepTwo({ onComplete, onBack, initialData }: StepTwoProps) {
         keywords: JSON.stringify(keywords),
         introVideo: introVideo || undefined,
         isProfilePage: isProfilePage,
+        userType: values.userType,
       });
       toast.success("Professional information saved successfully");
       onComplete();
@@ -289,6 +297,29 @@ export function StepTwo({ onComplete, onBack, initialData }: StepTwoProps) {
                 </p>
               )}
             </div>
+
+            <div>
+              <Label>User Type</Label>
+              <select
+                {...register("userType")}
+                className={cn(
+                  "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+                  {
+                    "border-destructive": errors.userType,
+                  }
+                )}
+              >
+                <option value="">Select user type</option>
+                <option value={UserType.EXPERT}>Expert</option>
+                <option value={UserType.INSTITUTION}>Institution</option>
+              </select>
+              {errors.userType && (
+                <p className="text-sm text-destructive mt-1">
+                  {errors.userType.message}
+                </p>
+              )}
+            </div>
+
             <div>
               <Label>Category</Label>
               <select
@@ -332,7 +363,7 @@ export function StepTwo({ onComplete, onBack, initialData }: StepTwoProps) {
             </div>
 
             <div>
-              <Label>Consultation Charge (per hour)</Label>
+              <Label>BASIC CONSULTATION</Label>
               <Input
                 type="number"
                 placeholder="Enter amount"
@@ -345,6 +376,24 @@ export function StepTwo({ onComplete, onBack, initialData }: StepTwoProps) {
               {errors.consultationCharge && (
                 <p className="text-sm text-destructive mt-1">
                   {errors.consultationCharge.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <Label>PROPER CONSULTATION</Label>
+              <Input
+                type="number"
+                placeholder="Enter amount"
+                {...register("properConsultation")}
+                className={cn("", {
+                  "border-destructive": errors.properConsultation,
+                })}
+                disabled={isLoading}
+              />
+              {errors.properConsultation && (
+                <p className="text-sm text-destructive mt-1">
+                  {errors.properConsultation.message}
                 </p>
               )}
             </div>
